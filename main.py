@@ -1,6 +1,12 @@
 import logging
 import os
-from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, MessageHandler, filters
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    CallbackQueryHandler,
+    MessageHandler,
+    filters,
+    PicklePersistence)
 from dotenv import load_dotenv
 
 from database import init_db
@@ -14,6 +20,7 @@ from handlers.moderation import check_spam
 
 load_dotenv()
 BOT_TOKEN = os.getenv('BOT_TOKEN')
+persistence = PicklePersistence(filepath="bot_persistence")
 
 
 async def post_init(application):
@@ -30,7 +37,7 @@ def main():
         level=logging.INFO
     )
 
-    application = ApplicationBuilder().token(BOT_TOKEN).post_init(post_init).build()
+    application = ApplicationBuilder().token(BOT_TOKEN).persistence(persistence).post_init(post_init).build()
 
     application.add_handler(CommandHandler("setup", cmd_setup))
     application.add_handler(CommandHandler("start", start_private, filters=filters.ChatType.PRIVATE))

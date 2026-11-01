@@ -6,7 +6,6 @@ import errors
 
 
 def get_main_menu_markup():
-    """Клавиатура главного меню управления чатом"""
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("📋 Список стоп-слов", callback_data="menu_list")],
         [InlineKeyboardButton("➕ Добавить стоп-слово", callback_data="menu_add")],
@@ -55,7 +54,6 @@ async def handle_callback_query(update: Update, context: ContextTypes):
                                           reply_markup=InlineKeyboardMarkup(keyboard))
             return
 
-        # Создаем кнопку удаления для каждого стоп-слова
         buttons = [[InlineKeyboardButton(f"❌ Удалить «{w}»", callback_data=f"del_{w}")] for w in words]
         buttons.append([InlineKeyboardButton("🔙 Назад в меню", callback_data="menu_back")])
         await query.edit_message_text("🗑 Выберите стоп-слово для удаления:", reply_markup=InlineKeyboardMarkup(buttons))
@@ -64,7 +62,6 @@ async def handle_callback_query(update: Update, context: ContextTypes):
         word_to_del = data.replace("del_", "")
         await remove_stop_word(target_chat_id, word_to_del)
 
-        # Обновляем список кнопок удаления
         words = await get_stop_words(target_chat_id)
         if not words:
             keyboard = [[InlineKeyboardButton("🔙 Назад в меню", callback_data="menu_back")]]
@@ -107,7 +104,6 @@ async def handle_callback_query(update: Update, context: ContextTypes):
 
 
 async def handle_pm_text_input(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Перехват текста в ЛС, если пользователь нажал 'Добавить стоп-слово'"""
     if update.effective_chat.type != "private":
         return
 
